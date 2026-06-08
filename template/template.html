@@ -138,6 +138,7 @@ body.empty #empty { display:block; }
   <h1>EAG London 2026 — connection candidates <span style="font-weight:500;font-size:12px;color:#92400e;background:#fef3c7;border:1px solid #fde68a;border-radius:999px;padding:2px 9px;vertical-align:middle;">demo · synthetic data</span></h1>
   <div class="sub" style="color:#92400e;">Every name, organization, and profile below is <strong>AI-generated synthetic data</strong> — a privacy-preserving demo of the real tool. These are not real attendees.</div>
   <div class="sub" id="hsub"></div>
+  <div style="margin-top:8px;"><a href="#" id="openPrompts" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#2563eb;cursor:pointer;border:1px solid #bcd0fb;background:#eff4ff;border-radius:999px;padding:5px 13px;text-decoration:none;">📋 See the prompts used to assign these flags →</a></div>
   <div class="help">
     <kbd>↑</kbd>/<kbd>↓</kbd> or <kbd>J</kbd>/<kbd>K</kbd> navigate ·
     <kbd>Enter</kbd> expand · <kbd>Enter</kbd> again → note ·
@@ -170,6 +171,61 @@ body.empty #empty { display:block; }
 </main>
 
 <div class="toast" id="toast"></div>
+
+<style>
+.pmodal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;}
+.pmodal[hidden]{display:none;}
+.pmodal-backdrop{position:absolute;inset:0;background:rgba(15,18,24,.55);backdrop-filter:blur(1px);}
+.pmodal-card{position:relative;background:#fff;border-radius:14px;max-width:780px;width:calc(100% - 36px);
+  max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,.32);padding:22px 24px 20px;}
+.pmodal-x{position:absolute;top:12px;right:14px;border:none;background:none;font-size:17px;cursor:pointer;color:#646b78;line-height:1;}
+.pmodal-x:hover{color:#1a1d24;}
+.pmodal-card h2{margin:0 0 8px;font-size:18px;font-weight:650;}
+.pmodal-intro{color:#3a3f48;font-size:13px;line-height:1.62;margin:0 0 14px;}
+.pmodal-intro strong{color:#1a1d24;}
+.pmodal-tabs{display:flex;gap:8px;margin-bottom:11px;flex-wrap:wrap;}
+.pmodal-tab{font:inherit;font-size:12.5px;padding:5px 13px;border:1px solid #e3e6ec;border-radius:999px;background:#fff;cursor:pointer;color:#1a1d24;}
+.pmodal-tab:hover{border-color:#c5cad4;}
+.pmodal-tab.active{background:#2563eb;color:#fff;border-color:#2563eb;}
+.pmodal-meta{font-size:11.5px;color:#8a92a0;margin:0 0 8px;}
+.pmodal-pre{margin:0;overflow:auto;background:#0f1218;color:#e6e9ef;border-radius:10px;padding:16px 18px;
+  font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;}
+</style>
+
+<div id="promptModal" class="pmodal" hidden>
+  <div class="pmodal-backdrop" data-close></div>
+  <div class="pmodal-card" role="dialog" aria-modal="true" aria-label="Classification prompts">
+    <button class="pmodal-x" data-close aria-label="Close">✕</button>
+    <h2>How the five flags were assigned</h2>
+    <p class="pmodal-intro">Every attendee runs through two LLM passes. The <strong>classification prompt</strong> is a conservative binary classifier: from the conference profile text alone, it marks each of the five flags <strong>true/false</strong> (AI power user, wants AI uplift, can make an AI bet, coach/advisor, security/compliance) and pulls a short verbatim excerpt for any flag it marks true — deliberately strict, so most people are false on most flags. Flagged people then get a <strong>research pass</strong> that web-searches for their main public pieces of work. These are the exact prompts the tool landed on after iterating on calibration. (In this public demo they ran on synthetic profiles.)</p>
+    <div class="pmodal-tabs">
+      <button class="pmodal-tab active" data-tab="classify">① Classification prompt (binary flags)</button>
+      <button class="pmodal-tab" data-tab="research">② Research pass (pieces of work)</button>
+    </div>
+    <p class="pmodal-meta">System prompt · model: gemini-2.5-flash · profile text only for pass ①</p>
+    <pre id="promptText" class="pmodal-pre"></pre>
+  </div>
+</div>
+
+<script id="PROMPTS" type="application/json">/*__PROMPTS__*/{}</script>
+<script>
+(function(){
+  const PROMPTS = JSON.parse(document.getElementById('PROMPTS').textContent);
+  const modal = document.getElementById('promptModal');
+  const pre = document.getElementById('promptText');
+  function show(tab){
+    document.querySelectorAll('.pmodal-tab').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+    pre.textContent = PROMPTS[tab] || '(prompt unavailable)';
+    pre.scrollTop = 0;
+  }
+  function open(e){ if(e) e.preventDefault(); modal.hidden=false; show('classify'); }
+  function close(){ modal.hidden=true; }
+  document.getElementById('openPrompts').addEventListener('click', open);
+  modal.addEventListener('click', e=>{ if(e.target.hasAttribute('data-close')) close(); });
+  document.querySelectorAll('.pmodal-tab').forEach(b=> b.addEventListener('click', ()=>show(b.dataset.tab)));
+  document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !modal.hidden){ e.stopPropagation(); close(); } }, true);
+})();
+</script>
 
 <script id="DATA" type="application/json">/*__DATA__*/[]</script>
 <script>

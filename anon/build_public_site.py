@@ -32,6 +32,11 @@ payload = json.dumps(rows, ensure_ascii=False)
 assert "/*__DATA__*/[]" in tpl, "data placeholder not found in template"
 html = tpl.replace("/*__DATA__*/[]", payload)
 
+# inject the real classification + research prompts so visitors can read them
+prompts = json.load(open(ROOT / "anon" / "prompts.json"))
+assert "/*__PROMPTS__*/{}" in html, "prompts placeholder not found in template"
+html = html.replace("/*__PROMPTS__*/{}", json.dumps(prompts, ensure_ascii=False))
+
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 OUT.write_text(html, encoding="utf-8")
 print(f"wrote {OUT}  ({OUT.stat().st_size/1024:.0f} KB, {len(rows)} profiles)")
